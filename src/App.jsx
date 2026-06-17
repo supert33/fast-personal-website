@@ -17,6 +17,9 @@ function App() {
   const strategyCardRef = useRef(null);
   const novelCardRef = useRef(null);
 
+  // Store Lenis instance in a ref to allow safe navigation scrollTo triggers
+  const lenisRef = useRef(null);
+
   useEffect(() => {
     // --- 1. Initialize Lenis Smooth Scroll ---
     const lenis = new Lenis({
@@ -26,6 +29,8 @@ function App() {
       gestureOrientation: 'vertical',
       smoothWheel: true,
     });
+
+    lenisRef.current = lenis;
 
     // Sync Lenis with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update);
@@ -242,7 +247,12 @@ function App() {
   }, []);
 
   const scrollToSection = (ref) => {
-    if (ref.current) {
+    if (ref.current && lenisRef.current) {
+      lenisRef.current.scrollTo(ref.current, { 
+        duration: 1.2, 
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) 
+      });
+    } else if (ref.current) {
       ref.current.scrollIntoView({ behavior: 'smooth' });
     }
   };
@@ -287,7 +297,13 @@ function App() {
       <nav className="fixed top-0 left-0 w-full p-6 z-50 mix-blend-difference flex justify-between items-center text-xs uppercase tracking-widest font-medium">
         <div 
           className="logo font-display font-bold text-lg cursor-pointer text-[#f2eae4]"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => {
+            if (lenisRef.current) {
+              lenisRef.current.scrollTo(0, { duration: 1.2 });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
         >
           S.N.T
         </div>
