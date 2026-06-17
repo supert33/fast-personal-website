@@ -77,6 +77,19 @@ html.lenis {
     font-family: var(--font-outfit);
 }
 
+/* Sticky Header with progressive backdrop blur and gradient fade */
+.sticky-header {
+    background: linear-gradient(to bottom, #080809 30%, rgba(8, 8, 9, 0.75) 70%, transparent 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(242, 234, 228, 0.02);
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.transform-style-3d {
+    transform-style: preserve-3d;
+}
+
 /* Layout Utilities */
 .panel {
     position: relative;

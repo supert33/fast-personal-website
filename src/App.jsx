@@ -109,10 +109,24 @@ function App() {
           ease: 'elastic.out(1, 0.4)',
         });
       };
-      
       heroSection.addEventListener('mousemove', onHeroMouseMove);
       heroSection.addEventListener('mouseleave', onHeroMouseLeave);
     }
+
+    // --- 3c. Scroll-triggered 3D fade-away for Hero Title ---
+    gsap.to('.hero-title-scroll-wrapper', {
+      scrollTrigger: {
+        trigger: heroRef.current,
+        start: 'top top',
+        end: 'bottom 10%',
+        scrub: true,
+      },
+      z: -900,       // sink deep into screen Z-axis
+      rotateX: 55,   // tilt backward like a falling monument
+      opacity: 0,    // fade out completely
+      yPercent: -15, // float upwards slightly
+      ease: 'none'
+    });
 
     // --- 4. Scroll Reveal Animations for Sections ---
     const sections = [aboutRef, projectsRef, hobbiesRef, connectRef];
@@ -294,20 +308,8 @@ function App() {
       </div>
 
       {/* ================= FIXED HEADER / NAVIGATION ================= */}
-      <nav className="fixed top-0 left-0 w-full p-6 z-50 mix-blend-difference flex justify-between items-center text-xs uppercase tracking-widest font-medium">
-        <div 
-          className="logo font-display font-bold text-lg cursor-pointer text-[#f2eae4]"
-          onClick={() => {
-            if (lenisRef.current) {
-              lenisRef.current.scrollTo(0, { duration: 1.2 });
-            } else {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
-        >
-          S.N.T
-        </div>
-        <div className="flex gap-6 md:gap-10">
+      <nav className="fixed top-0 left-0 w-full py-6 px-12 z-50 flex justify-center items-center text-xs uppercase tracking-widest font-medium sticky-header">
+        <div className="flex gap-8 md:gap-12 justify-center items-center">
           <button onClick={() => scrollToSection(aboutRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">About</button>
           <button onClick={() => scrollToSection(projectsRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">Projects</button>
           <button onClick={() => scrollToSection(hobbiesRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">Hobbies</button>
@@ -323,25 +325,27 @@ function App() {
           ref={heroRef} 
           className="panel min-h-screen flex flex-col justify-center items-center text-center px-4 hero-perspective"
         >
-          <div className="hero-title-container overflow-hidden flex flex-wrap justify-center max-w-5xl gap-y-4">
-            <h1 className="font-outfit text-6xl md:text-[8rem] font-black uppercase tracking-tighter leading-none select-none flex overflow-hidden">
-              <span className="hero-title-char inline-block">S</span>
-              <span className="hero-title-char inline-block">H</span>
-              <span className="hero-title-char inline-block">U</span>
-              <span className="hero-title-char inline-block">B</span>
-              <span className="hero-title-char inline-block">H</span>
-              <span className="hero-title-char inline-block">A</span>
-              <span className="hero-title-char inline-block">N</span>
-              <span className="hero-title-char inline-block">G</span>
-            </h1>
-            <h1 className="font-outfit text-6xl md:text-[8rem] font-black uppercase tracking-tighter leading-none select-none flex overflow-hidden">
-              <span className="hero-title-char inline-block">T</span>
-              <span className="hero-title-char inline-block">H</span>
-              <span className="hero-title-char inline-block">A</span>
-              <span className="hero-title-char inline-block">K</span>
-              <span className="hero-title-char inline-block">U</span>
-              <span className="hero-title-char inline-block">R</span>
-            </h1>
+          <div className="hero-title-scroll-wrapper transform-style-3d w-full flex justify-center items-center">
+            <div className="hero-title-container overflow-hidden flex flex-wrap justify-center max-w-5xl gap-y-4">
+              <h1 className="font-outfit text-6xl md:text-[8rem] font-black uppercase tracking-tighter leading-none select-none flex overflow-hidden">
+                <span className="hero-title-char inline-block">S</span>
+                <span className="hero-title-char inline-block">H</span>
+                <span className="hero-title-char inline-block">U</span>
+                <span className="hero-title-char inline-block">B</span>
+                <span className="hero-title-char inline-block">H</span>
+                <span className="hero-title-char inline-block">A</span>
+                <span className="hero-title-char inline-block">N</span>
+                <span className="hero-title-char inline-block">G</span>
+              </h1>
+              <h1 className="font-outfit text-6xl md:text-[8rem] font-black uppercase tracking-tighter leading-none select-none flex overflow-hidden">
+                <span className="hero-title-char inline-block">T</span>
+                <span className="hero-title-char inline-block">H</span>
+                <span className="hero-title-char inline-block">A</span>
+                <span className="hero-title-char inline-block">K</span>
+                <span className="hero-title-char inline-block">U</span>
+                <span className="hero-title-char inline-block">R</span>
+              </h1>
+            </div>
           </div>
         </section>
 
@@ -512,16 +516,16 @@ function App() {
                 <div className="relative z-20">
                   {/* Upper bar */}
                   <div className="flex justify-between items-center mb-6 text-[10px] tracking-[0.25em] font-mono text-[#608f6c]/70 font-semibold">
-                    <span>TACTICAL SIMULATION</span>
-                    <span>HOBBY_01</span>
+                    <span></span>
+                    <span></span>
                   </div>
                   
                   {/* Image wrapper with collectible frame */}
                   <div className="aspect-[16/10] rounded-xl overflow-hidden bg-black/40 relative border border-[#608f6c]/15 p-1.5 mb-6 shadow-inner group-hover:border-[#608f6c]/30 transition-colors duration-500" style={{ transform: 'translateZ(15px)' }}>
                     <div className="w-full h-full rounded-lg overflow-hidden relative">
                       <img 
-                        src="/slime.png" 
-                        alt="Slime visual representation" 
+                        src="/hearts-of-iron-4.jpg" 
+                        alt="Hearts of Iron 4 visual representation" 
                         className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700 ease-out scale-[1.2] group-hover:scale-110" 
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f0b]/80 via-transparent to-transparent" />
@@ -564,8 +568,8 @@ function App() {
                 <div className="relative z-20">
                   {/* Upper bar */}
                   <div className="flex justify-between items-center mb-6 text-[10px] tracking-[0.25em] font-mono text-[#8b73a5]/70 font-semibold">
-                    <span>WORLD BUILDING</span>
-                    <span>HOBBY_02</span>
+                    <span></span>
+                    <span></span>
                   </div>
                   
                   {/* Image wrapper with collectible frame */}
