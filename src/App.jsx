@@ -272,7 +272,7 @@ function App() {
                   I am a high school student and developer at <strong>Earl Haig Secondary School</strong> in Toronto, having transitioned from India in May 2025. I actively strike a rare, focused balance between rigorous computational thinking and highly structured creative pursuits.
                 </p>
                 <p className="body-paragraph">
-                  Whether exploring complex algorithmic parameters in software engineering, analyzing market conditions, or getting deeply immersed in the biochemical kinetics of pastry baking and molecular gastronomy, I treat every project with extreme design discipline.
+                  Whether exploring complex algorithmic parameters in software engineering, analyzing financial market conditions, or refining physical mechanics in strength training, I treat every project with extreme design discipline.
                 </p>
               </div>
             </div>
@@ -386,46 +386,13 @@ function App() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {/* Card 1: Pastry Chemistry */}
-              <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-red-950/10 md:col-span-2 lg:col-span-2">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-full filter blur-2xl" />
-                <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <span className="text-red-400 text-xs font-semibold uppercase tracking-wider font-display">Pastry Chemistry</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">01</span>
-                  </div>
-                  <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
-                    Baking Science
-                  </h3>
-                  <p className="text-gray-400 font-light text-sm leading-relaxed mb-6">
-                    Deeply fascinated by pastry chemistry and molecular gastronomy. I deconstruct structural physics (chocolate tempering, egg white foam denaturations, and soufflé thermodynamics) to perfect pastry textures.
-                  </p>
-                </div>
-                
-                {/* Tiny image carousel thumbnails preview to make it extremely premium */}
-                <div className="grid grid-cols-4 gap-2 mt-4 pt-4 border-t border-gray-900">
-                  <div className="aspect-square rounded-md overflow-hidden bg-accent">
-                    <img src="/assets/caramel_cheesecake.jpg" alt="Baking Cheesecake" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                  <div className="aspect-square rounded-md overflow-hidden bg-accent">
-                    <img src="/assets/mango_mousse.jpg" alt="Baking Mango Mousse" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                  <div className="aspect-square rounded-md overflow-hidden bg-accent">
-                    <img src="/assets/pizza.jpg" alt="Baking Pizza" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                  <div className="aspect-square rounded-md overflow-hidden bg-accent">
-                    <img src="/assets/chilli_chicken.jpg" alt="Cooking" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: Gym Progress */}
+              {/* Card 1: Gym Progress */}
               <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-yellow-950/10 md:col-span-1 lg:col-span-1">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/5 rounded-full filter blur-2xl" />
                 <div>
                   <div className="flex justify-between items-center mb-6">
                     <span className="text-yellow-400 text-xs font-semibold uppercase tracking-wider font-display">Physical</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">02</span>
+                    <span className="text-gray-600 text-xs font-bold font-display">01</span>
                   </div>
                   <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
                     Gym Discipline
@@ -439,13 +406,13 @@ function App() {
                 </div>
               </div>
 
-              {/* Card 3: Strategy Games */}
+              {/* Card 2: Strategy Games */}
               <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-green-950/10 md:col-span-1 lg:col-span-1">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/5 rounded-full filter blur-2xl" />
                 <div>
                   <div className="flex justify-between items-center mb-6">
                     <span className="text-green-400 text-xs font-semibold uppercase tracking-wider font-display">Strategic</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">03</span>
+                    <span className="text-gray-600 text-xs font-bold font-display">02</span>
                   </div>
                   <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
                     Strategy Games
@@ -462,13 +429,13 @@ function App() {
                 </div>
               </div>
 
-              {/* Card 4: Light Novels */}
-              <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-purple-950/10 md:col-span-2 lg:col-span-2">
+              {/* Card 3: Light Novels */}
+              <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-purple-950/10 md:col-span-2 lg:col-span-1">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full filter blur-2xl" />
                 <div>
                   <div className="flex justify-between items-center mb-6">
                     <span className="text-purple-400 text-xs font-semibold uppercase tracking-wider font-display">Literature</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">04</span>
+                    <span className="text-gray-600 text-xs font-bold font-display">03</span>
                   </div>
                   <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
                     Light Novels
