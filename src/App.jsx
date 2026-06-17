@@ -12,6 +12,10 @@ function App() {
   const projectsRef = useRef(null);
   const hobbiesRef = useRef(null);
   const connectRef = useRef(null);
+  
+  // Custom Card Refs for 3D relative mouse tracking
+  const strategyCardRef = useRef(null);
+  const novelCardRef = useRef(null);
 
   useEffect(() => {
     // --- 1. Initialize Lenis Smooth Scroll ---
@@ -57,20 +61,53 @@ function App() {
       }
     });
 
-    // --- 3. Hero Entrance Animation ---
+    // --- 3. Hero Entrance Animation (Title letters reveal only) ---
     const heroTl = gsap.timeline();
     heroTl.fromTo('.hero-title-char', 
-      { y: 80, opacity: 0, rotate: 2 },
-      { y: 0, opacity: 1, rotate: 0, duration: 1.5, ease: 'power4.out', stagger: 0.1 }
-    ).fromTo('.hero-subtitle',
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1.2, ease: 'power3.out' },
-      '-=1.0'
-    ).fromTo('.scroll-indicator',
-      { opacity: 0, y: -10 },
-      { opacity: 0.5, y: 0, duration: 0.8, repeat: -1, yoyo: true, ease: 'power1.inOut' },
-      '-=0.5'
+      { y: 100, opacity: 0, rotate: 3 },
+      { y: 0, opacity: 1, rotate: 0, duration: 1.6, ease: 'power4.out', stagger: 0.08 }
     );
+
+    // --- 3b. Hero Title 3D Mouse Tracking Tilt & Drift ---
+    const heroSection = heroRef.current;
+    let onHeroMouseMove;
+    let onHeroMouseLeave;
+    
+    if (heroSection) {
+      onHeroMouseMove = (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        
+        const nx = dx / (rect.width / 2);
+        const ny = dy / (rect.height / 2);
+        
+        gsap.to('.hero-title-container', {
+          rotateY: nx * 18, // tilt up to 18 deg horizontally
+          rotateX: -ny * 18, // tilt up to 18 deg vertically
+          x: nx * 25, // drift up to 25px
+          y: ny * 25, // drift up to 25px
+          duration: 0.7,
+          ease: 'power3.out',
+        });
+      };
+      
+      onHeroMouseLeave = () => {
+        gsap.to('.hero-title-container', {
+          rotateY: 0,
+          rotateX: 0,
+          x: 0,
+          y: 0,
+          duration: 1.4,
+          ease: 'elastic.out(1, 0.4)',
+        });
+      };
+      
+      heroSection.addEventListener('mousemove', onHeroMouseMove);
+      heroSection.addEventListener('mouseleave', onHeroMouseLeave);
+    }
 
     // --- 4. Scroll Reveal Animations for Sections ---
     const sections = [aboutRef, projectsRef, hobbiesRef, connectRef];
@@ -96,6 +133,62 @@ function App() {
         );
       }
     });
+
+    // --- 4b. 3D Collectible Cards Mouse Move Handler ---
+    const setupCard3D = (cardEl) => {
+      if (!cardEl) return;
+      
+      const onCardMouseMove = (e) => {
+        const rect = cardEl.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const px = x / rect.width;
+        const py = y / rect.height;
+        
+        const rotateX = (py - 0.5) * -16; // up to -8 to 8 deg
+        const rotateY = (px - 0.5) * 16;  // up to -8 to 8 deg
+        
+        gsap.to(cardEl, {
+          rotateX: rotateX,
+          rotateY: rotateY,
+          transformPerspective: 1000,
+          duration: 0.5,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+        
+        cardEl.style.setProperty('--x', `${px * 100}%`);
+        cardEl.style.setProperty('--y', `${py * 100}%`);
+        cardEl.style.setProperty('--x-offset', `${(px - 0.5) * 100}px`);
+        cardEl.style.setProperty('--y-offset', `${(py - 0.5) * 100}px`);
+      };
+      
+      const onCardMouseLeave = () => {
+        gsap.to(cardEl, {
+          rotateX: 0,
+          rotateY: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+        cardEl.style.setProperty('--x', '50%');
+        cardEl.style.setProperty('--y', '50%');
+        cardEl.style.setProperty('--x-offset', '0px');
+        cardEl.style.setProperty('--y-offset', '0px');
+      };
+      
+      cardEl.addEventListener('mousemove', onCardMouseMove);
+      cardEl.addEventListener('mouseleave', onCardMouseLeave);
+      
+      return () => {
+        cardEl.removeEventListener('mousemove', onCardMouseMove);
+        cardEl.removeEventListener('mouseleave', onCardMouseLeave);
+      };
+    };
+
+    const cleanupStrategy = setupCard3D(strategyCardRef.current);
+    const cleanupNovel = setupCard3D(novelCardRef.current);
 
     // --- 5. Kinetic Mouse Parallax Hover Effects ---
     const kineticElements = document.querySelectorAll('.kinetic-hover');
@@ -139,6 +232,12 @@ function App() {
     return () => {
       lenis.destroy();
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      if (heroSection) {
+        heroSection.removeEventListener('mousemove', onHeroMouseMove);
+        heroSection.removeEventListener('mouseleave', onHeroMouseLeave);
+      }
+      if (cleanupStrategy) cleanupStrategy();
+      if (cleanupNovel) cleanupNovel();
     };
   }, []);
 
@@ -149,37 +248,37 @@ function App() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-[#050505] text-[#f5f5f5] selection:bg-[#f5f5f5] selection:text-[#050505] overflow-hidden">
+    <div className="relative w-full min-h-screen bg-[#080809] text-[#f2eae4] selection:bg-[#f2eae4] selection:text-[#080809] overflow-hidden">
       
       {/* ================= BACKGROUND PARALLAX LAYERS ================= */}
       {/* Layer 1: Deep Abstract vector mesh (scrolling slower) */}
       <div 
-        className="parallax-bg-layer parallax-bg-container"
+        className="parallax-bg-layer parallax-bg-container animate-fade-in"
         style={{
-          background: 'radial-gradient(circle at 15% 20%, #150a21 0%, #050505 55%, #050b18 100%)'
+          background: 'radial-gradient(circle at 15% 20%, #110e1a 0%, #080809 60%, #0d1510 100%)'
         }}
       />
 
       {/* Layer 2: Midground floating blurred glass shapes (scrolling faster to create depth) */}
       <div className="parallax-mid-layer parallax-shape-layer">
         <div 
-          className="absolute rounded-full filter blur-[120px] opacity-[0.08]"
+          className="absolute rounded-full filter blur-[120px] opacity-[0.06]"
           style={{
             top: '25%',
             left: '70%',
             width: '450px',
             height: '450px',
-            background: '#8b5cf6',
+            background: '#8b73a5',
           }}
         />
         <div 
-          className="absolute rounded-full filter blur-[150px] opacity-[0.06]"
+          className="absolute rounded-full filter blur-[150px] opacity-[0.05]"
           style={{
             top: '65%',
             left: '5%',
             width: '500px',
             height: '500px',
-            background: '#3b82f6',
+            background: '#608f6c',
           }}
         />
       </div>
@@ -187,16 +286,16 @@ function App() {
       {/* ================= FIXED HEADER / NAVIGATION ================= */}
       <nav className="fixed top-0 left-0 w-full p-6 z-50 mix-blend-difference flex justify-between items-center text-xs uppercase tracking-widest font-medium">
         <div 
-          className="logo font-display font-bold text-lg cursor-pointer"
+          className="logo font-display font-bold text-lg cursor-pointer text-[#f2eae4]"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
           S.N.T
         </div>
         <div className="flex gap-6 md:gap-10">
-          <button onClick={() => scrollToSection(aboutRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs">About</button>
-          <button onClick={() => scrollToSection(projectsRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs">Projects</button>
-          <button onClick={() => scrollToSection(hobbiesRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs">Hobbies</button>
-          <button onClick={() => scrollToSection(connectRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs">Connect</button>
+          <button onClick={() => scrollToSection(aboutRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">About</button>
+          <button onClick={() => scrollToSection(projectsRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">Projects</button>
+          <button onClick={() => scrollToSection(hobbiesRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">Hobbies</button>
+          <button onClick={() => scrollToSection(connectRef)} className="hover-text kinetic-hover uppercase tracking-widest font-semibold text-xs text-[#f2eae4]">Connect</button>
         </div>
       </nav>
 
@@ -206,9 +305,9 @@ function App() {
         {/* SECTION 1: HERO CONTAINER */}
         <section 
           ref={heroRef} 
-          className="panel min-h-screen flex flex-col justify-center items-center text-center px-4"
+          className="panel min-h-screen flex flex-col justify-center items-center text-center px-4 hero-perspective"
         >
-          <div className="overflow-hidden flex flex-wrap justify-center max-w-5xl gap-x-4">
+          <div className="hero-title-container overflow-hidden flex flex-wrap justify-center max-w-5xl gap-y-4">
             <h1 className="font-outfit text-6xl md:text-[8rem] font-black uppercase tracking-tighter leading-none select-none flex overflow-hidden">
               <span className="hero-title-char inline-block">S</span>
               <span className="hero-title-char inline-block">H</span>
@@ -228,40 +327,31 @@ function App() {
               <span className="hero-title-char inline-block">R</span>
             </h1>
           </div>
-          
-          <p className="hero-subtitle font-display text-sm md:text-xl text-gray-400 tracking-[0.3em] uppercase mt-6 font-medium">
-            Software Developer &amp; Tech Enthusiast
-          </p>
-          
-          <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2">
-            <span className="text-[10px] tracking-widest uppercase text-gray-500 font-semibold">Scroll Down</span>
-            <div className="scroll-indicator w-1 h-3 bg-white/60 rounded-full" />
-          </div>
         </section>
 
         {/* SECTION 2: ABOUT ME */}
         <section 
           ref={aboutRef} 
           id="about" 
-          className="panel min-h-screen w-full flex items-center px-6 md:px-16 lg:px-24 border-b border-gray-900/40"
+          className="panel min-h-screen w-full flex items-center px-6 md:px-16 lg:px-24 border-b border-gray-950/40"
         >
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
             {/* Left: Profile Photo (reveal item) */}
             <div className="lg:col-span-4 flex justify-center reveal-item">
-              <div className="w-full max-w-[320px] aspect-[4/5] rounded-[2rem] bg-accent/30 overflow-hidden relative group border border-gray-800/80 shadow-2xl hover-float">
+              <div className="w-full max-w-[320px] aspect-[4/5] rounded-[2rem] bg-[#121214] overflow-hidden relative group border border-gray-900 shadow-2xl hover-float">
                 <img 
                   src="/profile.png" 
                   alt="Shubhang Thakur Profile Photo" 
                   className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 ease-out" 
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080809]/60 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-500" />
               </div>
             </div>
             
             {/* Right: Copy */}
             <div className="lg:col-span-8 flex flex-col justify-center">
               <div className="overflow-hidden mb-6 reveal-item">
-                <span className="font-display text-xs text-purple-400 tracking-[0.2em] uppercase font-semibold">Who Am I</span>
+                <span className="font-display text-xs text-[#8b73a5] tracking-[0.2em] uppercase font-semibold">Who Am I</span>
                 <h2 className="font-display text-4xl md:text-6xl font-bold uppercase tracking-tighter interactive-heading mt-2">
                   Analytical Rigor. Disciplined Creativity.
                 </h2>
@@ -283,11 +373,11 @@ function App() {
         <section 
           ref={projectsRef} 
           id="projects" 
-          className="panel min-h-screen w-full py-24 px-6 md:px-16 lg:px-24 bg-[#080808]/80 border-b border-gray-900/40"
+          className="panel min-h-screen w-full py-24 px-6 md:px-16 lg:px-24 bg-[#0a0a0c]/40 border-b border-gray-950/40"
         >
           <div className="w-full max-w-7xl mx-auto">
-            <div className="mb-20 border-b border-gray-900 pb-8 reveal-item">
-              <span className="font-display text-xs text-blue-400 tracking-[0.2em] uppercase font-semibold">Works</span>
+            <div className="mb-20 border-b border-gray-950 pb-8 reveal-item">
+              <span className="font-display text-xs text-[#608f6c] tracking-[0.2em] uppercase font-semibold">Works</span>
               <h2 className="font-display text-4xl md:text-6xl font-bold uppercase tracking-tighter interactive-heading mt-2">
                 Featured Engineering
               </h2>
@@ -296,16 +386,16 @@ function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               {/* Left Column: Retineir Feature Card (reveal item) */}
               <div className="lg:col-span-7 reveal-item">
-                <div className="glass-card hover-float p-8 md:p-12 h-full flex flex-col justify-between group border border-purple-900/20 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/5 rounded-full filter blur-3xl group-hover:bg-purple-500/10 transition-colors" />
+                <div className="glass-card hover-float p-8 md:p-12 h-full flex flex-col justify-between group border border-[#8b73a5]/10 relative overflow-hidden bg-[#0c0a12]/60">
+                  <div className="absolute top-0 right-0 w-48 h-48 bg-[#8b73a5]/5 rounded-full filter blur-3xl group-hover:bg-[#8b73a5]/10 transition-colors" />
                   
                   <div>
                     <div className="flex justify-between items-center mb-8">
-                      <span className="font-display text-xs text-purple-400 tracking-[0.15em] uppercase font-medium">Next.js + Supabase Platform</span>
-                      <span className="font-display text-xs px-3 py-1 bg-purple-950/40 border border-purple-800/30 rounded-full text-purple-300 font-semibold">retenir.app</span>
+                      <span className="font-display text-xs text-[#8b73a5] tracking-[0.15em] uppercase font-medium">Next.js + Supabase Platform</span>
+                      <span className="font-display text-xs px-3 py-1 bg-[#1a1622]/80 border border-[#8b73a5]/30 rounded-full text-purple-200 font-semibold">retenir.app</span>
                     </div>
                     
-                    <h3 className="font-display text-3xl md:text-4xl font-bold uppercase tracking-tighter mb-4 text-light group-hover:text-purple-300 transition-colors">
+                    <h3 className="font-display text-3xl md:text-4xl font-bold uppercase tracking-tighter mb-4 text-light group-hover:text-[#8b73a5] transition-colors">
                       Retineir Study System
                     </h3>
                     
@@ -324,14 +414,14 @@ function App() {
               {/* Right Column: Mini Cards Stack (reveal item) */}
               <div className="lg:col-span-5 flex flex-col gap-12 reveal-item">
                 {/* Obsidian NPU card */}
-                <div className="glass-card hover-float p-8 flex-1 flex flex-col justify-between group border border-blue-900/10 relative overflow-hidden">
+                <div className="glass-card hover-float p-8 flex-1 flex flex-col justify-between group border border-[#608f6c]/10 relative overflow-hidden bg-[#0a100d]/50">
                   <div>
                     <div className="flex justify-between items-center mb-6">
-                      <span className="font-display text-xs text-blue-400 tracking-[0.15em] uppercase font-medium">Local Study Plugin</span>
-                      <span className="font-display text-xs px-3 py-0.5 bg-blue-950/40 border border-blue-800/30 rounded-full text-blue-300 font-semibold">Local NPU</span>
+                      <span className="font-display text-xs text-[#608f6c] tracking-[0.15em] uppercase font-medium">Local Study Plugin</span>
+                      <span className="font-display text-xs px-3 py-0.5 bg-[#121a14]/80 border border-[#608f6c]/30 rounded-full text-[#608f6c] font-semibold">Local NPU</span>
                     </div>
                     
-                    <h3 className="font-display text-2xl font-bold uppercase tracking-tighter mb-3 text-light group-hover:text-blue-300 transition-colors">
+                    <h3 className="font-display text-2xl font-bold uppercase tracking-tighter mb-3 text-light group-hover:text-[#608f6c] transition-colors">
                       Obsidian NPU Assistant
                     </h3>
                     
@@ -346,14 +436,14 @@ function App() {
                 </div>
 
                 {/* Trading Bot card */}
-                <div className="glass-card hover-float p-8 flex-1 flex flex-col justify-between group border border-green-900/10 relative overflow-hidden">
+                <div className="glass-card hover-float p-8 flex-1 flex flex-col justify-between group border border-amber-900/10 relative overflow-hidden bg-[#100e0a]/50">
                   <div>
                     <div className="flex justify-between items-center mb-6">
-                      <span className="font-display text-xs text-green-400 tracking-[0.15em] uppercase font-medium">Algorithmic Trading</span>
-                      <span className="font-display text-xs px-3 py-0.5 bg-green-950/40 border border-green-800/30 rounded-full text-green-300 font-semibold">Trading v4</span>
+                      <span className="font-display text-xs text-amber-500/80 tracking-[0.15em] uppercase font-medium">Algorithmic Trading</span>
+                      <span className="font-display text-xs px-3 py-0.5 bg-[#1a1612]/80 border border-amber-800/30 rounded-full text-amber-200 font-semibold">Trading v4</span>
                     </div>
                     
-                    <h3 className="font-display text-2xl font-bold uppercase tracking-tighter mb-3 text-light group-hover:text-green-300 transition-colors">
+                    <h3 className="font-display text-2xl font-bold uppercase tracking-tighter mb-3 text-light group-hover:text-amber-400 transition-colors">
                       Trading Engine Bot v4
                     </h3>
                     
@@ -378,76 +468,119 @@ function App() {
           className="panel min-h-screen w-full py-24 px-6 md:px-16 lg:px-24"
         >
           <div className="w-full max-w-7xl mx-auto">
-            <div className="mb-20 border-b border-gray-900 pb-8 reveal-item">
-              <span className="font-display text-xs text-red-400 tracking-[0.2em] uppercase font-semibold">Interests</span>
+            <div className="mb-20 border-b border-gray-950 pb-8 reveal-item">
+              <span className="font-display text-xs text-[#8b73a5] tracking-[0.2em] uppercase font-semibold">Interests</span>
               <h2 className="font-display text-4xl md:text-6xl font-bold uppercase tracking-tighter interactive-heading mt-2">
                 Hobbies &amp; Pursuits
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {/* Card 1: Gym Progress */}
-              <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-yellow-950/10 md:col-span-1 lg:col-span-1">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/5 rounded-full filter blur-2xl" />
-                <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <span className="text-yellow-400 text-xs font-semibold uppercase tracking-wider font-display">Physical</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">01</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto">
+              
+              {/* Card 1: Strategy Games */}
+              <div 
+                ref={strategyCardRef}
+                className="glass-card-3d reveal-item relative group rounded-[2rem] overflow-hidden bg-[#0a0f0b]/80 border border-[#608f6c]/20 p-8 flex flex-col justify-between transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(96,143,108,0.15)]"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                {/* Holographic overlay */}
+                <div className="holographic-shine" />
+                
+                {/* Accent glow block */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#608f6c]/5 rounded-full filter blur-3xl pointer-events-none" />
+                
+                {/* Inner double border collectible style frame */}
+                <div className="absolute inset-4 border border-[#608f6c]/10 rounded-[1.5rem] pointer-events-none" />
+                <div className="absolute inset-5 border border-[#608f6c]/5 rounded-[1.25rem] pointer-events-none" />
+                
+                <div className="relative z-20">
+                  {/* Upper bar */}
+                  <div className="flex justify-between items-center mb-6 text-[10px] tracking-[0.25em] font-mono text-[#608f6c]/70 font-semibold">
+                    <span>TACTICAL SIMULATION</span>
+                    <span>HOBBY_01</span>
                   </div>
-                  <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
-                    Gym Discipline
-                  </h3>
-                  <p className="text-gray-400 font-light text-sm leading-relaxed">
-                    Committed to analytical weight training. I apply the same strict parameters of mechanical overload, hypertrophy planning, and strategic progression in the gym to optimize athletic strength and raw lifting metrics.
-                  </p>
-                </div>
-                <div className="text-[11px] text-gray-600 font-semibold font-display uppercase tracking-widest mt-6 border-t border-gray-900 pt-4">
-                  Consistency &amp; Hypertrophy
-                </div>
-              </div>
-
-              {/* Card 2: Strategy Games */}
-              <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-green-950/10 md:col-span-1 lg:col-span-1">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/5 rounded-full filter blur-2xl" />
-                <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <span className="text-green-400 text-xs font-semibold uppercase tracking-wider font-display">Strategic</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">02</span>
+                  
+                  {/* Image wrapper with collectible frame */}
+                  <div className="aspect-[16/10] rounded-xl overflow-hidden bg-black/40 relative border border-[#608f6c]/15 p-1.5 mb-6 shadow-inner group-hover:border-[#608f6c]/30 transition-colors duration-500" style={{ transform: 'translateZ(15px)' }}>
+                    <div className="w-full h-full rounded-lg overflow-hidden relative">
+                      <img 
+                        src="/slime.png" 
+                        alt="Slime visual representation" 
+                        className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700 ease-out scale-[1.2] group-hover:scale-110" 
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f0b]/80 via-transparent to-transparent" />
+                    </div>
                   </div>
-                  <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
+                  
+                  {/* Heading */}
+                  <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-light mb-4 group-hover:text-[#608f6c] transition-colors duration-300" style={{ transform: 'translateZ(25px)' }}>
                     Strategy Games
                   </h3>
-                  <p className="text-gray-400 font-light text-sm leading-relaxed mb-6">
-                    Analyzing macro tactical movements in complex simulation systems. Whether managing logistical lines in <em>Hearts of Iron IV</em>, deploying base builds in <em>Age of Empires</em>, or playing high-concentration Chess.
+                  
+                  {/* Description */}
+                  <p className="text-gray-400 font-light text-sm leading-relaxed mb-6" style={{ transform: 'translateZ(10px)' }}>
+                    Analyzing macro tactical movements and complex systemic layers in simulation models. From plotting logistical configurations in deep historical setups to high-concentration Chess match-ups, emphasizing foresight and strategic adaptability.
                   </p>
                 </div>
-                <div className="aspect-[16/9] rounded-lg overflow-hidden bg-accent relative border border-gray-900">
-                  <img src="/slime.png" alt="Slime visual representation" className="w-full h-full object-cover scale-[1.3]" />
-                  <div className="absolute inset-0 bg-dark/40 flex items-center justify-center">
-                    <span className="text-[10px] text-white/80 font-bold uppercase tracking-widest font-display">Macro Planning</span>
-                  </div>
+                
+                {/* Lower bar */}
+                <div className="relative z-20 text-[10px] tracking-[0.2em] font-mono text-[#608f6c]/50 font-bold border-t border-[#608f6c]/10 pt-4 mt-4 uppercase">
+                  Cognitive Architecture
                 </div>
               </div>
 
-              {/* Card 3: Light Novels */}
-              <div className="glass-card hover-float p-6 flex flex-col justify-between reveal-item relative group overflow-hidden border border-purple-950/10 md:col-span-2 lg:col-span-1">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full filter blur-2xl" />
-                <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <span className="text-purple-400 text-xs font-semibold uppercase tracking-wider font-display">Literature</span>
-                    <span className="text-gray-600 text-xs font-bold font-display">03</span>
+              {/* Card 2: Light Novels */}
+              <div 
+                ref={novelCardRef}
+                className="glass-card-3d reveal-item relative group rounded-[2rem] overflow-hidden bg-[#0d0a13]/80 border border-[#8b73a5]/20 p-8 flex flex-col justify-between transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(139,115,165,0.15)]"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                {/* Holographic overlay */}
+                <div className="holographic-shine" />
+                
+                {/* Accent glow block */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#8b73a5]/5 rounded-full filter blur-3xl pointer-events-none" />
+                
+                {/* Inner double border collectible style frame */}
+                <div className="absolute inset-4 border border-[#8b73a5]/10 rounded-[1.5rem] pointer-events-none" />
+                <div className="absolute inset-5 border border-[#8b73a5]/5 rounded-[1.25rem] pointer-events-none" />
+                
+                <div className="relative z-20">
+                  {/* Upper bar */}
+                  <div className="flex justify-between items-center mb-6 text-[10px] tracking-[0.25em] font-mono text-[#8b73a5]/70 font-semibold">
+                    <span>WORLD BUILDING</span>
+                    <span>HOBBY_02</span>
                   </div>
-                  <h3 className="font-display text-xl font-bold uppercase tracking-tighter text-light mb-4">
+                  
+                  {/* Image wrapper with collectible frame */}
+                  <div className="aspect-[16/10] rounded-xl overflow-hidden bg-black/40 relative border border-[#8b73a5]/15 p-1.5 mb-6 shadow-inner group-hover:border-[#8b73a5]/30 transition-colors duration-500" style={{ transform: 'translateZ(15px)' }}>
+                    <div className="w-full h-full rounded-lg overflow-hidden relative">
+                      <img 
+                        src="/reverend_insanity.jpg" 
+                        alt="Reverend Insanity Visual cover" 
+                        className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700 ease-out group-hover:scale-105" 
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0d0a13]/80 via-transparent to-transparent" />
+                    </div>
+                  </div>
+                  
+                  {/* Heading */}
+                  <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-light mb-4 group-hover:text-[#8b73a5] transition-colors duration-300" style={{ transform: 'translateZ(25px)' }}>
                     Light Novels
                   </h3>
-                  <p className="text-gray-400 font-light text-sm leading-relaxed mb-6">
-                    Immersing myself in detailed literary worldbuilding. Deeply appreciative of expansive, highly-structured fantasy systems and creative lore (such as <em>Reverend Insanity</em> and <em>Lord of the Mysteries</em>).
+                  
+                  {/* Description */}
+                  <p className="text-gray-400 font-light text-sm leading-relaxed mb-6" style={{ transform: 'translateZ(10px)' }}>
+                    Exploring intricate fantasy landscapes and highly structured progression mechanisms. Deeply appreciative of complex narrative logic, vast magical setups, and psychological depth found within contemporary modern-fantasy literature.
                   </p>
                 </div>
-                <div className="aspect-[16/9] rounded-lg overflow-hidden bg-accent relative border border-gray-900">
-                  <img src="/reverend_insanity.jpg" alt="Reverend Insanity Visual cover" className="w-full h-full object-cover" />
+                
+                {/* Lower bar */}
+                <div className="relative z-20 text-[10px] tracking-[0.2em] font-mono text-[#8b73a5]/50 font-bold border-t border-[#8b73a5]/10 pt-4 mt-4 uppercase">
+                  Narrative Architecture
                 </div>
               </div>
+
             </div>
           </div>
         </section>
@@ -456,7 +589,7 @@ function App() {
         <section 
           ref={connectRef} 
           id="contact" 
-          className="panel min-h-screen w-full flex flex-col justify-between pt-32 pb-16 px-6 md:px-16 lg:px-24 bg-[#020202] border-t border-gray-900"
+          className="panel min-h-screen w-full flex flex-col justify-between pt-32 pb-16 px-6 md:px-16 lg:px-24 bg-[#050506] border-t border-gray-950"
         >
           <div className="w-full max-w-5xl mx-auto">
             <div className="overflow-hidden mb-16 reveal-item">
@@ -467,7 +600,7 @@ function App() {
             </div>
             
             <ul className="space-y-6 reveal-item">
-              <li className="group cursor-pointer border-b border-gray-900 pb-6 hover:border-gray-700 transition-colors duration-500 flex flex-col md:flex-row md:items-baseline gap-4">
+              <li className="group cursor-pointer border-b border-gray-950 pb-6 hover:border-gray-800 transition-colors duration-500 flex flex-col md:flex-row md:items-baseline gap-4">
                 <span className="font-display text-xs text-gray-600 uppercase tracking-widest group-hover:text-gray-400 transition-colors">01</span>
                 <a href="mailto:shubhangnaththakur@gmail.com" className="block w-full">
                   <p className="text-lg md:text-2xl font-light text-gray-400 group-hover:text-light transition-all duration-300 transform group-hover:translate-x-2">
@@ -476,7 +609,7 @@ function App() {
                 </a>
               </li>
               
-              <li className="group cursor-pointer border-b border-gray-900 pb-6 hover:border-gray-700 transition-colors duration-500 flex flex-col md:flex-row md:items-baseline gap-4">
+              <li className="group cursor-pointer border-b border-gray-950 pb-6 hover:border-gray-800 transition-colors duration-500 flex flex-col md:flex-row md:items-baseline gap-4">
                 <span className="font-display text-xs text-gray-600 uppercase tracking-widest group-hover:text-gray-400 transition-colors">02</span>
                 <a href="https://github.com/supert33" target="_blank" rel="noopener noreferrer" className="block w-full">
                   <p className="text-lg md:text-2xl font-light text-gray-400 group-hover:text-light transition-all duration-300 transform group-hover:translate-x-2">

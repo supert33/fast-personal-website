@@ -179,3 +179,61 @@ html.lenis {
     -webkit-backdrop-filter: blur(12px);
     border-radius: 1.5rem;
 }
+
+/* 3D Perspective & Collectible Card Styles */
+.hero-perspective {
+    perspective: 1200px;
+    transform-style: preserve-3d;
+}
+
+.hero-title-container {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.hero-title-char {
+    transform: translateZ(45px);
+    display: inline-block;
+    will-change: transform;
+}
+
+.glass-card-3d {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease;
+    will-change: transform;
+}
+
+/* Holographic Shine Lens Shader */
+.holographic-shine {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    mix-blend-mode: color-dodge;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background: 
+        radial-gradient(
+            circle at var(--x, 50%) var(--y, 50%),
+            rgba(255, 255, 255, 0.25) 0%,
+            rgba(255, 255, 255, 0.08) 25%,
+            transparent 50%
+        ),
+        linear-gradient(
+            115deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.02) 20%,
+            rgba(139, 115, 165, 0.1) 40%, /* Amethyst accent */
+            rgba(96, 143, 108, 0.1) 50%,   /* Spruce accent */
+            rgba(255, 255, 255, 0.02) 60%,
+            transparent 100%
+        );
+    background-size: 100% 100%, 200% 200%;
+    background-position: 0% 0%, calc(var(--x-offset, 0px) * -0.5) calc(var(--y-offset, 0px) * -0.5);
+}
+
+.glass-card-3d:hover .holographic-shine {
+    opacity: 1;
+}
+
